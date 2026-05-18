@@ -1,0 +1,2 @@
+- [Project Test Setup](project_test_setup.md) — pytest (128 tests) + Node (24 tests); commands, test file map, fixture info
+- [E2E Coverage Gap](e2e-gap.md) — No full-pipeline e2e test exists; DESIGN.md calls for one; fixtures are ready

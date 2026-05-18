@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beat-Synced Video Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="masthead">
+      <div class="reel-mark" aria-hidden="true">
+        <span class="reel-strip"></span>
+        <span class="reel-strip"></span>
+        <span class="reel-strip"></span>
+      </div>
+      <div class="masthead-text">
+        <h1>Beat&#8209;Synced Editor</h1>
+        <p class="tagline">Drop clips and a track &mdash; get a vertical
+          beat&#8209;cut reel.</p>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ===================== UPLOAD VIEW ===================== -->
+      <section id="view-upload" class="panel" aria-label="Upload">
+        <form id="upload-form" novalidate>
+          <div class="field">
+            <label for="videos" class="field-label">
+              Video clips <span class="req">1&ndash;10</span>
+            </label>
+            <div id="drop-videos" class="dropzone" tabindex="0" role="button"
+                 aria-controls="videos"
+                 aria-label="Choose or drop video files">
+              <span class="dropzone-icon" aria-hidden="true">&#9650;</span>
+              <span class="dropzone-hint">Drop videos here or
+                <span class="link">browse</span></span>
+              <span id="videos-summary" class="file-summary">
+                No videos selected yet</span>
+            </div>
+            <input type="file" id="videos" name="videos" accept="video/mp4,video/quicktime"
+                   multiple class="visually-hidden">
+            <p id="videos-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="audio" class="field-label">
+              Audio track <span class="req">required</span>
+            </label>
+            <div id="drop-audio" class="dropzone dropzone--audio" tabindex="0"
+                 role="button" aria-controls="audio"
+                 aria-label="Choose or drop an audio file">
+              <span class="dropzone-icon" aria-hidden="true">&#9834;</span>
+              <span class="dropzone-hint">Drop an mp3 or wav here or
+                <span class="link">browse</span></span>
+              <span id="audio-summary" class="file-summary">
+                No audio selected yet</span>
+            </div>
+            <input type="file" id="audio" name="audio" accept="audio/mpeg,audio/wav"
+                   class="visually-hidden">
+            <p id="audio-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="target_duration" class="field-label">
+                Target duration <span class="req">5&ndash;120s</span>
+              </label>
+              <div class="number-input">
+                <input type="number" id="target_duration" name="target_duration"
+                       min="5" max="120" step="1" value="30" required
+                       inputmode="numeric">
+                <span class="unit">sec</span>
+              </div>
+              <p id="target_duration-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="beat_cadence" class="field-label">
+                Beat cadence <span class="req">optional</span>
+              </label>
+              <div class="number-input">
+                <input type="number" id="beat_cadence" name="beat_cadence"
+                       min="1" step="1" value="2" inputmode="numeric">
+                <span class="unit">cut / Nth beat</span>
+              </div>
+              <p id="beat_cadence-error" class="field-error" role="alert"></p>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert"></p>
+
+          <button type="submit" id="submit-btn" class="btn btn--primary">
+            <span class="btn-label">Cut my reel</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- ===================== PROGRESS VIEW ===================== -->
+      <section id="view-progress" class="panel panel--centered"
+               aria-label="Progress" hidden>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="pulse-dot" aria-hidden="true"></div>
+            <p class="phone-stage" id="stage-label">Waiting in queue</p>
+            <span class="badge badge--queued" id="status-badge">queued</span>
+          </div>
+        </div>
+        <div class="progress-block">
+          <div class="progress-track"
+               role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               aria-valuenow="0" aria-labelledby="stage-label">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <span class="progress-percent" id="progress-percent">0%</span>
+        </div>
+        <ul id="warnings" class="warnings" hidden></ul>
+      </section>
+
+      <!-- ===================== RESULT VIEW ===================== -->
+      <section id="view-result" class="panel panel--centered"
+               aria-label="Finished reel" hidden>
+        <h2 class="result-title">Your reel is ready</h2>
+        <div class="phone phone--result">
+          <video id="result-player" class="phone-video" controls playsinline></video>
+        </div>
+        <ul id="result-warnings" class="warnings" hidden></ul>
+        <div class="result-actions">
+          <a id="download-link" class="btn btn--primary" href="#"
+             download="reel.mp4">Download mp4</a>
+          <button type="button" class="btn btn--ghost" data-action="restart">
+            Make another</button>
+        </div>
+      </section>
+
+      <!-- ===================== FAILED VIEW ===================== -->
+      <section id="view-failed" class="panel panel--centered"
+               aria-label="Job failed" hidden>
+        <div class="fail-mark" aria-hidden="true">&#33;</div>
+        <h2 class="result-title">Something went wrong</h2>
+        <p id="fail-message" class="fail-message"></p>
+        <button type="button" class="btn btn--primary" data-action="restart">
+          Start over</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Vertical 9:16 &middot; runs fully local</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+/* Beat-Synced Video Editor — WS-10 frontend styling.
+ *
+ * A dark, cinematic theme built around a vertical 9:16 motif: a portrait
+ * "phone" frame anchors the progress and result views, and the upload
+ * panel echoes the same tall, narrow column. System fonts only — no
+ * network-loaded webfonts.
+ */
+
+:root {
+  /* Palette: deep ink base, warm amber accent (film/projector light),
+     cool violet secondary for depth. */
+  --ink-900: #0c0a14;
+  --ink-800: #14111f;
+  --ink-700: #1d1930;
+  --ink-600: #2a2442;
+  --line: #34304d;
+  --text: #ece9f5;
+  --text-dim: #9a93b8;
+  --text-faint: #6c6588;
+  --amber: #ffb627;
+  --amber-soft: #ffce6e;
+  --violet: #8b6df0;
+  --violet-deep: #5b3ed6;
+  --green: #4ad991;
+  --red: #ff6b6b;
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
+
+  /* 9:16 ratio width for the portrait device frame. */
+  --phone-w: 230px;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 78% -8%, rgba(139, 109, 240, 0.22), transparent 60%),
+    radial-gradient(700px 520px at 6% 108%, rgba(255, 182, 39, 0.14), transparent 60%),
+    var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 3rem) 1rem;
+  line-height: 1.5;
+}
+
+/* ----------------------------- shell ---------------------------------- */
+
+.frame {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.reel-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 5px;
+  background: linear-gradient(160deg, var(--ink-600), var(--ink-700));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.reel-strip {
+  width: 26px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--amber);
+  opacity: 0.85;
+}
+.reel-strip:nth-child(2) { background: var(--violet); }
+.reel-strip:nth-child(3) { background: var(--amber-soft); opacity: 0.6; }
+
+.masthead-text h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tagline {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-top: 0.15rem;
+}
+
+/* ----------------------------- panels --------------------------------- */
+
+.stage { position: relative; }
+
+.panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+    var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.3rem, 4vw, 2rem);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+}
+.panel--centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.3rem;
+}
+
+/* The `hidden` attribute must always win: `.panel--centered { display: flex }`
+   has class-level specificity and would otherwise override the user-agent
+   `[hidden] { display: none }` rule, leaving inactive views stacked on top of
+   each other. switchView() in app.js toggles `hidden` to switch views. */
+[hidden] {
+  display: none !important;
+}
+
+/* Entrance animation applied on every view switch. */
+.view-enter { animation: viewIn 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ----------------------------- form ----------------------------------- */
+
+.field { margin-bottom: 1.15rem; }
+.field-row {
+  display: flex;
+  gap: 0.9rem;
+}
+.field-row .field { flex: 1; margin-bottom: 1.15rem; }
+
+.field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+.req {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--amber);
+  background: rgba(255, 182, 39, 0.12);
+  border: 1px solid rgba(255, 182, 39, 0.32);
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+}
+
+/* Dropzone — tall, portrait-leaning to echo the 9:16 motif. */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--ink-700);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease,
+    transform 0.12s ease;
+}
+.dropzone:hover { border-color: var(--violet); }
+.dropzone:focus-visible {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(255, 182, 39, 0.22);
+}
+.dropzone.is-dragover {
+  border-color: var(--amber);
+  background: rgba(255, 182, 39, 0.08);
+  transform: scale(1.01);
+}
+.dropzone-icon {
+  font-size: 1.1rem;
+  color: var(--violet);
+}
+.dropzone--audio .dropzone-icon { color: var(--amber); }
+.dropzone-hint {
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.link { color: var(--amber-soft); text-decoration: underline; }
+.file-summary {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  margin-top: 0.2rem;
+  word-break: break-word;
+}
+.file-summary.has-files {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.number-input {
+  display: flex;
+  align-items: center;
+  background: var(--ink-700);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.number-input:focus-within {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(255, 182, 39, 0.18);
+}
+.number-input input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: var(--font);
+  padding: 0.6rem 0.7rem;
+}
+.number-input input:focus { outline: none; }
+.unit {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  padding: 0 0.7rem;
+  white-space: nowrap;
+  border-left: 1px solid var(--line);
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.field-error {
+  font-size: 0.76rem;
+  color: var(--red);
+  margin-top: 0.35rem;
+  min-height: 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.2s ease, opacity 0.2s ease, margin-top 0.2s ease;
+}
+.field-error.is-visible {
+  max-height: 3rem;
+  opacity: 1;
+}
+.form-error {
+  font-size: 0.84rem;
+  color: var(--red);
+  margin: 0.4rem 0 1rem;
+  min-height: 1.1rem;
+}
+
+/* ----------------------------- buttons -------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+.btn--primary {
+  width: 100%;
+  color: var(--ink-900);
+  background: linear-gradient(135deg, var(--amber), var(--amber-soft));
+  box-shadow: 0 12px 28px -10px rgba(255, 182, 39, 0.6);
+}
+.btn--primary:hover { transform: translateY(-1px); }
+.btn--primary:active { transform: translateY(0); }
+.btn--primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--line);
+}
+.btn--ghost:hover { color: var(--text); border-color: var(--violet); }
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139, 109, 240, 0.45);
+}
+
+.btn-spinner {
+  display: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(12, 10, 20, 0.35);
+  border-top-color: var(--ink-900);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.btn--primary.is-loading .btn-label { opacity: 0.55; }
+.btn--primary.is-loading .btn-spinner { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --------------------------- phone frame ------------------------------ */
+
+/* Portrait 9:16 device frame — the visual anchor of progress + result. */
+.phone {
+  width: var(--phone-w);
+  aspect-ratio: 9 / 16;
+  border-radius: 26px;
+  padding: 9px;
+  background: linear-gradient(165deg, var(--ink-600), var(--ink-900));
+  border: 1px solid var(--line);
+  box-shadow:
+    0 28px 60px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+.phone::before {
+  /* speaker notch */
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ink-700);
+  z-index: 2;
+}
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 19px;
+  background:
+    radial-gradient(120px 200px at 50% 35%, rgba(139, 109, 240, 0.28), transparent 70%),
+    var(--ink-900);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1.2rem;
+  text-align: center;
+}
+.phone-stage {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.pulse-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgba(255, 182, 39, 0.55);
+  animation: pulse 1.6s ease-out infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 182, 39, 0.55); }
+  70%  { box-shadow: 0 0 0 18px rgba(255, 182, 39, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 182, 39, 0); }
+}
+
+.phone--result { padding: 7px; }
+.phone-video {
+  width: 100%;
+  height: 100%;
+  border-radius: 19px;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+
+/* ----------------------------- badge ---------------------------------- */
+
+.badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.badge--queued  { color: var(--text-dim);  border-color: var(--line); }
+.badge--running { color: var(--amber); border-color: rgba(255, 182, 39, 0.4);
+  background: rgba(255, 182, 39, 0.1); }
+.badge--done    { color: var(--green); border-color: rgba(74, 217, 145, 0.4);
+  background: rgba(74, 217, 145, 0.1); }
+.badge--failed  { color: var(--red); border-color: rgba(255, 107, 107, 0.4);
+  background: rgba(255, 107, 107, 0.1); }
+
+/* --------------------------- progress bar ----------------------------- */
+
+.progress-block {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.progress-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ink-700);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--violet-deep), var(--amber));
+  background-size: 200% 100%;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: shimmer 2.4s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.progress-percent {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber-soft);
+  min-width: 3ch;
+  text-align: right;
+}
+
+/* ----------------------------- warnings ------------------------------- */
+
+.warnings {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.warnings li {
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--amber-soft);
+  background: rgba(255, 182, 39, 0.08);
+  border: 1px solid rgba(255, 182, 39, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem 0.6rem 2rem;
+  position: relative;
+}
+.warnings li::before {
+  content: "\26A0";
+  position: absolute;
+  left: 0.7rem;
+  top: 0.55rem;
+}
+
+/* ---------------------------- result/fail ----------------------------- */
+
+.result-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+.fail-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--red);
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.4);
+}
+.fail-message {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  max-width: 30ch;
+}
+
+/* ----------------------------- footer --------------------------------- */
+
+.footer {
+  text-align: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+}
+
+/* --------------------------- utilities -------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 420px) {
+  .field-row { flex-direction: column; gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+}
